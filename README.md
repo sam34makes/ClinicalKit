@@ -2,11 +2,12 @@
 
 Tested, cited medical calculators for Swift. Zero dependencies.
 
-Health-app developers keep rewriting the same formulas (BMI, eGFR, Glasgow Coma
-Scale, stroke-risk scores), often from a blog post, with no tests and no
-reference. ClinicalKit gives you each formula once, with:
+Health-app developers keep rewriting the same formulas (BMI, eGFR, QTc, Glasgow
+Coma Scale, pneumonia and sepsis scores), often from a blog post, with no tests
+and no reference. ClinicalKit gives you each formula once, with:
 
-- **A citation** to the original publication or guideline, available in code
+- **A citation** to the original publication or guideline, available in code;
+  every DOI is checked against the Crossref registry
 - **Reference-value tests** worked out by hand from the published equations
 - **Input validation** that rejects unit mix-ups, such as height in centimeters
   or creatinine in µmol/L passed as mg/dL
@@ -21,13 +22,31 @@ reference. ClinicalKit gives you each formula once, with:
 
 ## Calculators
 
+### Kidney, body and labs
+
 | Calculator | Type | Output | Source |
 | --- | --- | --- | --- |
 | Body mass index | `BodyMassIndex` | kg/m², WHO adult category | WHO TRS 894 (2000) |
 | eGFR (CKD-EPI 2021, race-free) | `EstimatedGFR` | mL/min/1.73 m², KDIGO G1–G5 | [Inker et al., NEJM 2021](https://doi.org/10.1056/NEJMoa2102953) |
-| Glasgow Coma Scale | `GlasgowComaScale` | 3–15, E/V/M notation, severity | [Teasdale & Jennett, Lancet 1974](https://doi.org/10.1016/S0140-6736(74)91639-0) |
+| Creatinine clearance (Cockcroft-Gault) | `CreatinineClearance` | mL/min, for drug dosing | [Cockcroft & Gault, Nephron 1976](https://doi.org/10.1159/000180580) |
+| Anion gap, albumin-corrected | `AnionGap` | mmol/L | [Figge et al., Crit Care Med 1998](https://doi.org/10.1097/00003246-199811000-00019) |
+
+### Heart and circulation
+
+| Calculator | Type | Output | Source |
+| --- | --- | --- | --- |
+| QTc: Bazett, Fridericia, Framingham | `CorrectedQT` | ms | [Bazett 1920](https://doi.org/10.1111/j.1542-474X.1997.tb00325.x); [Fridericia 1920](https://doi.org/10.1046/j.1542-474X.2003.08413.x); [Sagie et al. 1992](https://doi.org/10.1016/0002-9149(92)90562-D) |
 | CHA₂DS₂-VASc and CHA₂DS₂-VA | `StrokeRiskScore` | 0–9 and 0–8 | [Lip et al., Chest 2010](https://doi.org/10.1378/chest.09-1584); [ESC AF Guidelines 2024](https://doi.org/10.1093/eurheartj/ehae176) |
+| Wells score for pulmonary embolism | `WellsPulmonaryEmbolism` | 0–12.5, two- and three-tier | [Wells et al., Thromb Haemost 2000](https://doi.org/10.1055/s-0037-1613830) |
 | Mean arterial pressure | `MeanArterialPressure` | mmHg | Klabunde, *Cardiovascular Physiology Concepts*, 3rd ed. (2021) |
+
+### Acute care
+
+| Calculator | Type | Output | Source |
+| --- | --- | --- | --- |
+| Glasgow Coma Scale | `GlasgowComaScale` | 3–15, E/V/M notation, severity | [Teasdale & Jennett, Lancet 1974](https://doi.org/10.1016/S0140-6736(74)91639-0) |
+| CURB-65 (pneumonia severity) | `CURB65` | 0–5, risk group | [Lim et al., Thorax 2003](https://doi.org/10.1136/thorax.58.5.377) |
+| qSOFA (Sepsis-3) | `QuickSOFA` | 0–3, positive at ≥ 2 | [Seymour et al., JAMA 2016](https://doi.org/10.1001/jama.2016.0288) |
 
 ## Installation
 
@@ -41,7 +60,7 @@ https://github.com/sam34makes/ClinicalKit
 Or add it to `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/sam34makes/ClinicalKit", from: "0.1.0")
+.package(url: "https://github.com/sam34makes/ClinicalKit", from: "0.2.0")
 ```
 
 ## Usage
@@ -68,6 +87,19 @@ gcs.severity   // .mild
 let risk = try StrokeRiskScore(ageYears: 72, sex: .female, hypertension: true, diabetes: true)
 risk.chadsVASc  // 4
 risk.chadsVA    // 3 (2024 ESC score, no sex point)
+
+let qtc = try CorrectedQT(qtMilliseconds: 400, heartRate: 100)
+qtc.bazett      // 516.4 ms (over-corrects at high heart rates)
+qtc.fridericia  // 474.3 ms
+
+let curb = try CURB65(confusion: false, ureaMillimolesPerLiter: 8.2,
+                      respiratoryRate: 31, systolic: 118, diastolic: 72, ageYears: 71)
+curb.score      // 3
+curb.riskGroup  // .high
+
+let gap = try AnionGap(sodium: 135, chloride: 98, bicarbonate: 22)
+gap.value                                              // 15
+try gap.albuminCorrected(albuminGramsPerDeciliter: 3)  // 17.5
 
 // Every calculator exposes its source
 EstimatedGFR.citation.url  // "https://doi.org/10.1056/NEJMoa2102953"
