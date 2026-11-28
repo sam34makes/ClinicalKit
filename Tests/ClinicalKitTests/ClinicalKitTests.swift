@@ -190,6 +190,14 @@ final class CitationTests: XCTestCase {
             ("StrokeRiskScore", StrokeRiskScore.citation),
             ("StrokeRiskScore VA", StrokeRiskScore.vaCitation),
             ("MeanArterialPressure", MeanArterialPressure.citation),
+            ("CorrectedQT Bazett", CorrectedQT.bazettCitation),
+            ("CorrectedQT Fridericia", CorrectedQT.fridericiaCitation),
+            ("CorrectedQT Framingham", CorrectedQT.framinghamCitation),
+            ("CreatinineClearance", CreatinineClearance.citation),
+            ("CURB65", CURB65.citation),
+            ("WellsPulmonaryEmbolism", WellsPulmonaryEmbolism.citation),
+            ("QuickSOFA", QuickSOFA.citation),
+            ("AnionGap", AnionGap.correctionCitation),
         ]
         for (name, citation) in citations {
             XCTAssertFalse(citation.text.isEmpty, "\(name) needs a citation")

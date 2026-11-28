@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use ClinicalKit in research or teaching, please cite it as below, and cite the original source of each formula you use."
+title: "ClinicalKit: tested, cited medical calculators for Swift"
+type: software
+authors:
+  - given-names: "Amir"
+    family-names: "Hashemi"
+    alias: "sam34makes"
+repository-code: "https://github.com/sam34makes/ClinicalKit"
+license: MIT
+version: 0.2.0
+date-released: 2026-11-28
+keywords:
+  - swift
+  - healthcare
+  - medical-calculator
+  - clinical-scores
