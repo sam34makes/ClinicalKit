@@ -27,7 +27,7 @@ reference. ClinicalKit gives you each formula once, with:
 | eGFR (CKD-EPI 2021, race-free) | `EstimatedGFR` | mL/min/1.73 m², KDIGO G1–G5 | [Inker et al., NEJM 2021](https://doi.org/10.1056/NEJMoa2102953) |
 | Glasgow Coma Scale | `GlasgowComaScale` | 3–15, E/V/M notation, severity | [Teasdale & Jennett, Lancet 1974](https://doi.org/10.1016/S0140-6736(74)91639-0) |
 | CHA₂DS₂-VASc and CHA₂DS₂-VA | `StrokeRiskScore` | 0–9 and 0–8 | [Lip et al., Chest 2010](https://doi.org/10.1378/chest.09-1584); [ESC AF Guidelines 2024](https://doi.org/10.1093/eurheartj/ehae176) |
-| Mean arterial pressure | `MeanArterialPressure` | mmHg | Standard bedside estimate |
+| Mean arterial pressure | `MeanArterialPressure` | mmHg | Klabunde, *Cardiovascular Physiology Concepts*, 3rd ed. (2021) |
 
 ## Installation
 

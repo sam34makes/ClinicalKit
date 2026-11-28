@@ -178,3 +178,27 @@ final class MeanArterialPressureTests: XCTestCase {
         XCTAssertThrowsError(try MeanArterialPressure(systolic: 80, diastolic: 120))
     }
 }
+
+final class CitationTests: XCTestCase {
+    /// The README promises a source for every calculator; keep that true.
+    func testEveryCalculatorHasACitation() {
+        let citations: [(String, Citation)] = [
+            ("BodyMassIndex", BodyMassIndex.citation),
+            ("EstimatedGFR", EstimatedGFR.citation),
+            ("EstimatedGFR staging", EstimatedGFR.stagingCitation),
+            ("GlasgowComaScale", GlasgowComaScale.citation),
+            ("StrokeRiskScore", StrokeRiskScore.citation),
+            ("StrokeRiskScore VA", StrokeRiskScore.vaCitation),
+            ("MeanArterialPressure", MeanArterialPressure.citation),
+        ]
+        for (name, citation) in citations {
+            XCTAssertFalse(citation.text.isEmpty, "\(name) needs a citation")
+            if let doi = citation.doi {
+                XCTAssertTrue(doi.hasPrefix("10."), "\(name) DOI should start with 10.")
+                XCTAssertEqual(citation.url, "https://doi.org/\(doi)")
+            } else {
+                XCTAssertNil(citation.url)
+            }
+        }
+    }
+}
