@@ -17,9 +17,10 @@ public struct QuickSOFA: Sendable, Hashable {
     public let alteredMentation: Bool
     public let systolic: Double
 
-    /// - Throws: ``ClinicalKitError`` if a number is not finite or implausible.
+    /// - Throws: ``ClinicalKitError`` if a number is not finite or implausible
+    ///   (including a respiratory rate of 0, usually a missing value).
     public init(respiratoryRate: Double, alteredMentation: Bool, systolic: Double) throws {
-        try validate(respiratoryRate, "respiratoryRate", in: 0...80)
+        try validate(respiratoryRate, "respiratoryRate", in: 1...80)
         try validate(systolic, "systolic", in: 30...300)
         self.respiratoryRate = respiratoryRate
         self.alteredMentation = alteredMentation
