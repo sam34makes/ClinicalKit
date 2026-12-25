@@ -39,6 +39,11 @@ public struct EstimatedGFR: Sendable, Hashable {
     public static let ageRange: ClosedRange<Double> = 18...120          // years
     public static let creatinineRange: ClosedRange<Double> = 0.1...20  // mg/dL
 
+    /// Accepted creatinine in µmol/L. It starts above 20 so that it never overlaps
+    /// ``creatinineRange``: a mg/dL value passed as µmol/L would otherwise look like
+    /// excellent kidney function (10 mg/dL is kidney failure, 10 µmol/L is not).
+    public static let creatinineMicromolesRange: ClosedRange<Double> = 21...1768
+
     /// Conversion factor: 1 mg/dL of creatinine = 88.4 µmol/L.
     public static let micromolesPerMilligramPerDeciliter = 88.4
 
@@ -65,10 +70,11 @@ public struct EstimatedGFR: Sendable, Hashable {
     }
 
     /// Computes eGFR with CKD-EPI 2021 from serum creatinine in µmol/L.
+    ///
+    /// - Throws: ``ClinicalKitError`` if age or creatinine is not finite or is
+    ///   outside the supported ranges (for example creatinine given in mg/dL).
     public init(creatinineMicromolesPerLiter scr: Double, ageYears age: Double, sex: Sex) throws {
-        guard scr.isFinite else {
-            throw ClinicalKitError.notFinite(parameter: "creatinineMicromolesPerLiter")
-        }
+        try validate(scr, "creatinineMicromolesPerLiter", in: Self.creatinineMicromolesRange)
         try self.init(
             creatinineMgPerDeciliter: scr / Self.micromolesPerMilligramPerDeciliter,
             ageYears: age,

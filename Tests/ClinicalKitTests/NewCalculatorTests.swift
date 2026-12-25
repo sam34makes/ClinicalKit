@@ -61,6 +61,12 @@ final class CreatinineClearanceTests: XCTestCase {
         XCTAssertEqual(mg.value, umol.value, accuracy: 1e-9)
     }
 
+    func testRejectsMilligramsPassedAsMicromoles() {
+        // 10 mg/dL gives 7.8 mL/min. Read as 10 µmol/L it would give 688 mL/min.
+        XCTAssertThrowsError(try CreatinineClearance(ageYears: 60, weightKilograms: 70, creatinineMicromolesPerLiter: 10, sex: .male))
+        XCTAssertThrowsError(try CreatinineClearance(ageYears: 60, weightKilograms: 70, creatinineMicromolesPerLiter: 20, sex: .male))
+    }
+
     func testRejectsPoundsAndBadInput() {
         XCTAssertThrowsError(try CreatinineClearance(ageYears: 60, weightKilograms: 500, creatinineMgPerDeciliter: 1, sex: .male))
         XCTAssertThrowsError(try CreatinineClearance(ageYears: 10, weightKilograms: 30, creatinineMgPerDeciliter: 0.5, sex: .male))
@@ -89,6 +95,16 @@ final class CURB65Tests: XCTestCase {
         XCTAssertEqual(systolicOnly.score, 1)
         let twoPoints = try CURB65(confusion: true, ureaMillimolesPerLiter: 7.1, respiratoryRate: 16, systolic: 120, diastolic: 80, ageYears: 40)
         XCTAssertEqual(twoPoints.riskGroup, .moderate)
+    }
+
+    func testRejectsZeroRespiratoryRate() {
+        // 0 is usually a missing value; scoring it would hide a point.
+        XCTAssertThrowsError(try CURB65(confusion: false, ureaMillimolesPerLiter: 8, respiratoryRate: 0, systolic: 120, diastolic: 80, ageYears: 40))
+    }
+
+    func testRejectsSwappedBloodPressure() throws {
+        XCTAssertThrowsError(try CURB65(confusion: false, ureaMillimolesPerLiter: 5, respiratoryRate: 16, systolic: 72, diastolic: 118, ageYears: 70))
+        XCTAssertEqual(try CURB65(confusion: false, ureaMillimolesPerLiter: 5, respiratoryRate: 16, systolic: 118, diastolic: 72, ageYears: 70).score, 1)
     }
 
     func testRejectsBUNPassedAsUrea() {
@@ -143,6 +159,11 @@ final class QuickSOFATests: XCTestCase {
         XCTAssertTrue(try QuickSOFA(respiratoryRate: 22, alteredMentation: false, systolic: 100).isPositive)
         XCTAssertFalse(try QuickSOFA(respiratoryRate: 16, alteredMentation: true, systolic: 120).isPositive)
         XCTAssertEqual(try QuickSOFA(respiratoryRate: 30, alteredMentation: true, systolic: 80).score, 3)
+    }
+
+    func testRejectsZeroRespiratoryRate() {
+        // 0 is usually a missing value; scoring it would hide a point.
+        XCTAssertThrowsError(try QuickSOFA(respiratoryRate: 0, alteredMentation: true, systolic: 120))
     }
 
     func testRejectsNonFinite() {

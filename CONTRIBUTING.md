@@ -25,7 +25,8 @@ Use invented patient data only. Never post real patient information.
    error.
 5. Keep it dependency-free.
 6. Run `swift test` and open a pull request that explains the change and the
-   source.
+   source. On a Mac the tests need the full Xcode app, because the Command Line
+   Tools alone do not include XCTest.
 
 AI-assisted contributions are welcome when the author has checked the formula
 against the source and understands the change.

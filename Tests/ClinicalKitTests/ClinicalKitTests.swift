@@ -31,6 +31,21 @@ final class BodyMassIndexTests: XCTestCase {
         XCTAssertEqual(try BodyMassIndex(weightKilograms: 46, heightMeters: 1.58).category, .underweight)
     }
 
+    func testExactBoundaryIsNotLostToFloatingPoint() throws {
+        // 64 / 1.60² is exactly 25, but in Double arithmetic it is 24.999999999999996.
+        let cases: [(weight: Double, height: Double, category: BodyMassIndex.Category)] = [
+            (64, 1.6, .overweight),        // 25
+            (76.8, 1.6, .obesityClassI),   // 30
+            (89.6, 1.6, .obesityClassII),  // 35
+            (129.6, 1.8, .obesityClassIII), // 40
+            (63.9, 1.6, .normal),          // 24.96, really below the cut-off
+        ]
+        for c in cases {
+            let bmi = try BodyMassIndex(weightKilograms: c.weight, heightMeters: c.height)
+            XCTAssertEqual(bmi.category, c.category, "\(c)")
+        }
+    }
+
     func testRejectsCentimetersAndNonFinite() {
         XCTAssertThrowsError(try BodyMassIndex(weightKilograms: 70, heightMeters: 175)) { error in
             XCTAssertEqual(
@@ -84,6 +99,24 @@ final class EstimatedGFRTests: XCTestCase {
         XCTAssertThrowsError(try EstimatedGFR(creatinineMgPerDeciliter: 0.5, ageYears: 12, sex: .male))
         XCTAssertThrowsError(try EstimatedGFR(creatinineMgPerDeciliter: 88, ageYears: 40, sex: .male))
         XCTAssertThrowsError(try EstimatedGFR(creatinineMicromolesPerLiter: .nan, ageYears: 40, sex: .male))
+    }
+
+    func testRejectsMilligramsPassedAsMicromoles() {
+        // 10 mg/dL is kidney failure (eGFR 5, G5). Read as 10 µmol/L it would be G1.
+        for mgPerDeciliter in [0.1, 1.0, 9.0, 10.0, 20.0] {
+            XCTAssertThrowsError(
+                try EstimatedGFR(creatinineMicromolesPerLiter: mgPerDeciliter, ageYears: 60, sex: .male)
+            ) { error in
+                XCTAssertEqual(error as? ClinicalKitError, .outOfRange(
+                    parameter: "creatinineMicromolesPerLiter", value: mgPerDeciliter, validRange: 21...1768
+                ))
+            }
+        }
+    }
+
+    func testMicromolarRangeEndsAreAccepted() throws {
+        XCTAssertEqual(try EstimatedGFR(creatinineMicromolesPerLiter: 21, ageYears: 60, sex: .male).stage, .g1)
+        XCTAssertEqual(try EstimatedGFR(creatinineMicromolesPerLiter: 1768, ageYears: 60, sex: .male).stage, .g5)
     }
 
     func testCitationLinksToDOI() {

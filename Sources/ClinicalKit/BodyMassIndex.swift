@@ -40,7 +40,10 @@ public struct BodyMassIndex: Sendable, Hashable {
 
     /// The WHO adult category for this BMI.
     public var category: Category {
-        switch value {
+        // 64 kg at 1.60 m is exactly 25, but Double gives 24.999999999999996.
+        // Removing that error keeps exact cut-offs in the right category.
+        let exact = (value * 1e9).rounded() / 1e9
+        switch exact {
         case ..<18.5: return .underweight
         case ..<25: return .normal
         case ..<30: return .overweight
