@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+Safety fixes. No formula or medical cut-off changed, and no API was removed, but
+some inputs that used to return a number now throw:
+
+- Creatinine in mg/dL passed to the µmol/L initializers of `EstimatedGFR` and
+  `CreatinineClearance` is now rejected. Before, 10 mg/dL (kidney failure) read
+  as 10 µmol/L gave an eGFR of 183 (G1) and a clearance of 688 mL/min. The
+  accepted range is now 21–1768 µmol/L (`EstimatedGFR.creatinineMicromolesRange`),
+  and the error names the µmol/L parameter.
+- `BodyMassIndex.category` no longer drops a category at an exact cut-off
+  because of floating-point error: 64 kg at 1.60 m (BMI 25) was `.normal` and is
+  now `.overweight`. `value` is unchanged.
+- `CURB65` and `QuickSOFA` reject a respiratory rate of 0, which is usually a
+  missing value and hid a point.
+- `CURB65` rejects a diastolic pressure higher than the systolic pressure, as
+  `MeanArterialPressure` already did.
+- Document mistakes that cannot be detected, including Glasgow Coma Scale
+  components that are not testable.
+
 ## 0.2.0 — 2026-11-28
 
 Six new calculators, each with a verified citation, input validation and
