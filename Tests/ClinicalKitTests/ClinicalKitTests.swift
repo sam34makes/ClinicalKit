@@ -86,6 +86,24 @@ final class EstimatedGFRTests: XCTestCase {
         XCTAssertThrowsError(try EstimatedGFR(creatinineMicromolesPerLiter: .nan, ageYears: 40, sex: .male))
     }
 
+    func testRejectsMilligramsPassedAsMicromoles() {
+        // 10 mg/dL is kidney failure (eGFR 5, G5). Read as 10 µmol/L it would be G1.
+        for mgPerDeciliter in [0.1, 1.0, 9.0, 10.0, 20.0] {
+            XCTAssertThrowsError(
+                try EstimatedGFR(creatinineMicromolesPerLiter: mgPerDeciliter, ageYears: 60, sex: .male)
+            ) { error in
+                XCTAssertEqual(error as? ClinicalKitError, .outOfRange(
+                    parameter: "creatinineMicromolesPerLiter", value: mgPerDeciliter, validRange: 21...1768
+                ))
+            }
+        }
+    }
+
+    func testMicromolarRangeEndsAreAccepted() throws {
+        XCTAssertEqual(try EstimatedGFR(creatinineMicromolesPerLiter: 21, ageYears: 60, sex: .male).stage, .g1)
+        XCTAssertEqual(try EstimatedGFR(creatinineMicromolesPerLiter: 1768, ageYears: 60, sex: .male).stage, .g5)
+    }
+
     func testCitationLinksToDOI() {
         XCTAssertEqual(EstimatedGFR.citation.url, "https://doi.org/10.1056/NEJMoa2102953")
     }

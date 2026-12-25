@@ -61,6 +61,12 @@ final class CreatinineClearanceTests: XCTestCase {
         XCTAssertEqual(mg.value, umol.value, accuracy: 1e-9)
     }
 
+    func testRejectsMilligramsPassedAsMicromoles() {
+        // 10 mg/dL gives 7.8 mL/min. Read as 10 µmol/L it would give 688 mL/min.
+        XCTAssertThrowsError(try CreatinineClearance(ageYears: 60, weightKilograms: 70, creatinineMicromolesPerLiter: 10, sex: .male))
+        XCTAssertThrowsError(try CreatinineClearance(ageYears: 60, weightKilograms: 70, creatinineMicromolesPerLiter: 20, sex: .male))
+    }
+
     func testRejectsPoundsAndBadInput() {
         XCTAssertThrowsError(try CreatinineClearance(ageYears: 60, weightKilograms: 500, creatinineMgPerDeciliter: 1, sex: .male))
         XCTAssertThrowsError(try CreatinineClearance(ageYears: 10, weightKilograms: 30, creatinineMgPerDeciliter: 0.5, sex: .male))
