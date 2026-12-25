@@ -31,6 +31,21 @@ final class BodyMassIndexTests: XCTestCase {
         XCTAssertEqual(try BodyMassIndex(weightKilograms: 46, heightMeters: 1.58).category, .underweight)
     }
 
+    func testExactBoundaryIsNotLostToFloatingPoint() throws {
+        // 64 / 1.60² is exactly 25, but in Double arithmetic it is 24.999999999999996.
+        let cases: [(weight: Double, height: Double, category: BodyMassIndex.Category)] = [
+            (64, 1.6, .overweight),        // 25
+            (76.8, 1.6, .obesityClassI),   // 30
+            (89.6, 1.6, .obesityClassII),  // 35
+            (129.6, 1.8, .obesityClassIII), // 40
+            (63.9, 1.6, .normal),          // 24.96, really below the cut-off
+        ]
+        for c in cases {
+            let bmi = try BodyMassIndex(weightKilograms: c.weight, heightMeters: c.height)
+            XCTAssertEqual(bmi.category, c.category, "\(c)")
+        }
+    }
+
     func testRejectsCentimetersAndNonFinite() {
         XCTAssertThrowsError(try BodyMassIndex(weightKilograms: 70, heightMeters: 175)) { error in
             XCTAssertEqual(
