@@ -33,11 +33,10 @@ public struct CreatinineClearance: Sendable, Hashable {
         value = result
     }
 
-    /// Same calculation with serum creatinine in µmol/L.
+    /// Same calculation with serum creatinine in µmol/L, accepted in
+    /// ``EstimatedGFR/creatinineMicromolesRange`` so that mg/dL values are rejected.
     public init(ageYears: Double, weightKilograms: Double, creatinineMicromolesPerLiter scr: Double, sex: Sex) throws {
-        guard scr.isFinite else {
-            throw ClinicalKitError.notFinite(parameter: "creatinineMicromolesPerLiter")
-        }
+        try validate(scr, "creatinineMicromolesPerLiter", in: EstimatedGFR.creatinineMicromolesRange)
         try self.init(
             ageYears: ageYears,
             weightKilograms: weightKilograms,

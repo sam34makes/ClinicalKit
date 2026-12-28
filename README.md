@@ -9,8 +9,8 @@ and no reference. ClinicalKit gives you each formula once, with:
 - **A citation** to the original publication or guideline, available in code;
   every DOI is checked against the Crossref registry
 - **Reference-value tests** worked out by hand from the published equations
-- **Input validation** that rejects unit mix-ups, such as height in centimeters
-  or creatinine in µmol/L passed as mg/dL
+- **Input validation** that rejects common unit mix-ups, such as height in
+  centimeters, or creatinine in µmol/L passed as mg/dL and the reverse
 - **No dependencies**: Foundation only, on iOS, macOS, watchOS, tvOS, visionOS and Linux
 
 > [!IMPORTANT]
@@ -105,7 +105,7 @@ try gap.albuminCorrected(albuminGramsPerDeciliter: 3)  // 17.5
 EstimatedGFR.citation.url  // "https://doi.org/10.1056/NEJMoa2102953"
 ```
 
-Invalid input throws instead of returning a wrong number:
+Input outside the supported range throws instead of returning a wrong number:
 
 ```swift
 do {
@@ -114,6 +114,17 @@ do {
     print(error)  // heightMeters = 175.0 is outside the supported range 1.0...2.5.
 }
 ```
+
+Some mistakes cannot be detected, so check these yourself:
+
+- **Units that overlap.** 154 lb passed as 154 kg is a possible weight, and a BUN
+  of 15 mg/dL passed as urea in mmol/L is a possible urea.
+- **Risk factors you leave out.** In `StrokeRiskScore` and
+  `WellsPulmonaryEmbolism` they count as absent, so missing data lowers the score.
+- **Glasgow Coma Scale components that cannot be tested**, for example speech in
+  an intubated patient. `.none` means tested and absent. The
+  [official GCS site](https://www.glasgowcomascale.org/faq/) says not to use 1
+  for an untestable component and not to report a total.
 
 ## Design choices
 
@@ -128,6 +139,20 @@ do {
 - **Both CHA₂DS₂-VASc and CHA₂DS₂-VA** are provided, because the 2024 ESC
   guidelines moved to the version without the sex point, and many apps and
   textbooks still use the older score.
+
+## Alternatives
+
+Checked in December 2026. A GitHub search did not find another Swift library of
+this kind. In other languages:
+
+| Project | Language | Compared with ClinicalKit |
+| --- | --- | --- |
+| [clincalc](https://github.com/ohtf/clincalc) | Rust, with a CLI and Python package | Many more calculators (QRISK3, NEWS2, SOFA…), with references; AGPL-3.0 |
+| [medcalc](https://github.com/paulish/medcalc) | TypeScript | Has SOFA, GRACE, HAS-BLED and NEWS2, which ClinicalKit does not; MIT |
+| [kidney.epi](https://cran.r-project.org/package=kidney.epi) | R | Kidney only, with many more eGFR equations; LGPL |
+
+Choose ClinicalKit if you want a small, MIT-licensed set of calculators that runs
+natively in a Swift app.
 
 ## Contributing
 

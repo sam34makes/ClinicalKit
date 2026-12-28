@@ -3,6 +3,11 @@
 /// Total score ranges from 3 to 15. Report the components as well as the total
 /// (for example "E3 V4 M6 = 13"), because the same total can describe very
 /// different patients.
+///
+/// `none` (1 point) means the response was tested and absent. If a component
+/// cannot be tested, for example speech in an intubated patient, do not enter
+/// `none` and do not report a total: see the "not testable" advice at
+/// https://www.glasgowcomascale.org/faq/. This type cannot record that case.
 public struct GlasgowComaScale: Sendable, Hashable {
     /// Best eye response (E), 1–4.
     public enum Eye: Int, Sendable, CaseIterable {

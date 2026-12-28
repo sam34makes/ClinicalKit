@@ -35,7 +35,8 @@ public struct CURB65: Sendable, Hashable {
     public let ageYears: Double
 
     /// - Throws: ``ClinicalKitError`` if a number is not finite or is outside a
-    ///   plausible range (which usually means a unit mix-up).
+    ///   plausible range (which usually means a unit mix-up or a missing value
+    ///   sent as 0), or if diastolic is higher than systolic.
     public init(
         confusion: Bool,
         ureaMillimolesPerLiter: Double,
@@ -45,9 +46,14 @@ public struct CURB65: Sendable, Hashable {
         ageYears: Double
     ) throws {
         try validate(ureaMillimolesPerLiter, "ureaMillimolesPerLiter", in: 0.5...100)
-        try validate(respiratoryRate, "respiratoryRate", in: 0...80)
+        try validate(respiratoryRate, "respiratoryRate", in: 1...80)
         try validate(systolic, "systolic", in: 30...300)
         try validate(diastolic, "diastolic", in: 10...200)
+        guard diastolic <= systolic else {
+            throw ClinicalKitError.outOfRange(
+                parameter: "diastolic", value: diastolic, validRange: 10...systolic
+            )
+        }
         try validate(ageYears, "ageYears", in: 18...120)
         self.confusion = confusion
         self.ureaMillimolesPerLiter = ureaMillimolesPerLiter
